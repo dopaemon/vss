@@ -8,7 +8,7 @@
 		"Port": "8989",
 		"Rules": {
 			"akamai.net:443": [
-				"123.235.36.219:443"
+				"hello.cloudpanic.org:443"
 			]
 		},
 		"Payload": "",
