@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -38,6 +39,12 @@ type Config struct {
 }
 
 func init() {
+	// termux-exec runs binaries through /system/bin/linker64, so os.Executable() points there
+	if exe := os.Getenv("TERMUX_EXEC__PROC_SELF_EXE"); exe != "" && filepath.Base(libutils.PathFile) == "linker64" {
+		libutils.PathFile = exe
+		libpsiphon.ConfigPathPsiphon = libutils.GetConfigPath("tun", "storage/psiphon")
+	}
+
 	InterruptHandler.Handle = func() {
 		libpsiphon.Stop()
 		libredsocks.Stop(Redsocks)
@@ -81,6 +88,10 @@ func main() {
 	}
 
 	libutils.JsonReadWrite(GetConfigPath("config.json"), config, defaultConfig)
+	if config.Inject == nil || config.Psiphon == nil || config.ProxyRotator == nil {
+		liblog.LogInfo("Cannot read config: "+GetConfigPath("config.json"), "INFO", liblog.Colors["R1"])
+		return
+	}
 
 	var flagPro = true
 	var flagRefresh = false
